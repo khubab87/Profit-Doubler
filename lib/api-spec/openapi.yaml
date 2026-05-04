@@ -1,0 +1,2146 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: InvestPro HYIP platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: news
+    description: News and announcements
+  - name: me
+    description: Current user profile and onboarding
+  - name: dashboard
+    description: User dashboard summaries
+  - name: plans
+    description: Investment plans
+  - name: investments
+    description: Active investments and hourly earnings
+  - name: wallet
+    description: Wallet balance and transactions
+  - name: deposits
+    description: Manual deposits
+  - name: withdrawals
+    description: Manual withdrawals
+  - name: checkin
+    description: Daily check-in bonus
+  - name: promotions
+    description: Promotional banners shown on the home screen
+  - name: popups
+    description: Modal popups shown to users on login/dashboard
+  - name: support
+    description: Customer support tickets
+  - name: referrals
+    description: Referral program
+  - name: activity
+    description: Live platform activity feed
+  - name: admin
+    description: Admin panel operations
+  - name: kyc
+    description: KYC identity verification
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [me]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserProfile" }
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get the home dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+
+  /promotions:
+    get:
+      operationId: listPromotions
+      tags: [promotions]
+      summary: List active promotional banners
+      responses:
+        "200":
+          description: Promotion list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Promotion" }
+
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: List active investment plans
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Plan" }
+
+  /investments:
+    get:
+      operationId: listInvestments
+      tags: [investments]
+      summary: List my investments
+      responses:
+        "200":
+          description: Investments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Investment" }
+    post:
+      operationId: createInvestment
+      tags: [investments]
+      summary: Create a new investment from wallet balance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateInvestmentBody" }
+      responses:
+        "200":
+          description: Created investment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Investment" }
+
+  /investments/{id}/claim:
+    post:
+      operationId: claimInvestmentEarnings
+      tags: [investments]
+      summary: Claim accrued hourly earnings for an investment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Claim result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimResult" }
+
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get my wallet balance
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Wallet" }
+
+  /wallet/transactions:
+    get:
+      operationId: listTransactions
+      tags: [wallet]
+      summary: List my wallet transactions
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Transaction" }
+
+  /deposits:
+    get:
+      operationId: listMyDeposits
+      tags: [deposits]
+      summary: List my deposits
+      responses:
+        "200":
+          description: Deposits
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Deposit" }
+    post:
+      operationId: createDeposit
+      tags: [deposits]
+      summary: Submit a manual deposit request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateDepositBody" }
+      responses:
+        "200":
+          description: Created deposit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Deposit" }
+
+  /payment-methods:
+    get:
+      operationId: listPaymentMethods
+      tags: [deposits]
+      summary: List active payment methods (for deposits)
+      responses:
+        "200":
+          description: Methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PaymentMethod" }
+
+  /withdrawal-networks:
+    get:
+      operationId: listWithdrawalNetworks
+      tags: [withdrawals]
+      summary: List enabled withdrawal networks
+      responses:
+        "200":
+          description: Networks
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WithdrawalNetwork" }
+
+  /withdrawals:
+    get:
+      operationId: listMyWithdrawals
+      tags: [withdrawals]
+      summary: List my withdrawals
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Withdrawal" }
+    post:
+      operationId: createWithdrawal
+      tags: [withdrawals]
+      summary: Submit a manual withdrawal request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateWithdrawalBody" }
+      responses:
+        "200":
+          description: Created withdrawal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Withdrawal" }
+
+  /checkin:
+    get:
+      operationId: getCheckinStatus
+      tags: [checkin]
+      summary: Get today's daily check-in status
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckinStatus" }
+    post:
+      operationId: claimCheckin
+      tags: [checkin]
+      summary: Claim today's daily check-in bonus
+      responses:
+        "200":
+          description: Claim result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CheckinResult" }
+
+  /support/tickets:
+    get:
+      operationId: listMyTickets
+      tags: [support]
+      summary: List my support tickets
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SupportTicket" }
+    post:
+      operationId: createTicket
+      tags: [support]
+      summary: Submit a customer support ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTicketBody" }
+      responses:
+        "200":
+          description: Created ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportTicket" }
+
+  /support/contact:
+    get:
+      operationId: getSupportContact
+      tags: [support]
+      summary: Get configured support channels (Telegram, WhatsApp)
+      responses:
+        "200":
+          description: Support channels
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SupportContact" }
+
+  /platform-settings:
+    get:
+      operationId: getPlatformSettings
+      tags: [platform]
+      summary: Get public-facing platform settings (rules, minimums, etc.)
+      responses:
+        "200":
+          description: Public platform settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicPlatformSettings" }
+
+  /auth/2fa/setup:
+    post:
+      operationId: setup2fa
+      tags: [me]
+      summary: Generate a TOTP secret and return a QR URI for Google Authenticator
+      responses:
+        "200":
+          description: TOTP setup info
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Setup2faResponse" }
+
+  /auth/2fa/enable:
+    post:
+      operationId: enable2fa
+      tags: [me]
+      summary: Verify a TOTP token to enable 2FA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Verify2faBody" }
+      responses:
+        "200":
+          description: 2FA enabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /auth/2fa/disable:
+    post:
+      operationId: disable2fa
+      tags: [me]
+      summary: Disable 2FA for the account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Verify2faBody" }
+      responses:
+        "200":
+          description: 2FA disabled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /me/withdrawal-password:
+    post:
+      operationId: setWithdrawalPassword
+      tags: [me]
+      summary: Set or change the withdrawal password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetWithdrawalPasswordBody" }
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /me/withdrawal-methods:
+    get:
+      operationId: listMyWithdrawalMethods
+      tags: [withdrawals]
+      summary: List my withdrawal methods
+      responses:
+        "200":
+          description: Methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WithdrawalMethod" }
+    post:
+      operationId: createWithdrawalMethod
+      tags: [withdrawals]
+      summary: Add a withdrawal method
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalMethodBody" }
+      responses:
+        "200":
+          description: Created method
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WithdrawalMethod" }
+
+  /me/withdrawal-methods/{id}:
+    patch:
+      operationId: updateWithdrawalMethod
+      tags: [withdrawals]
+      summary: Update an unlocked withdrawal method
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WithdrawalMethodBody" }
+      responses:
+        "200":
+          description: Updated method
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WithdrawalMethod" }
+    delete:
+      operationId: deleteWithdrawalMethod
+      tags: [withdrawals]
+      summary: Delete an unlocked withdrawal method
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL for an upload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RequestUploadUrlBody" }
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RequestUploadUrlResponse" }
+
+  /referrals:
+    get:
+      operationId: getReferralStats
+      tags: [referrals]
+      summary: Get my referral code and stats
+      responses:
+        "200":
+          description: Referral stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferralStats" }
+
+  /referrals/claim:
+    post:
+      operationId: claimReferralEarnings
+      tags: [referrals]
+      summary: Claim referral balance into main wallet
+      responses:
+        "200":
+          description: Claim result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimReferralResponse" }
+
+  /referrals/history:
+    get:
+      operationId: getReferralHistory
+      tags: [referrals]
+      summary: Get referral event history
+      responses:
+        "200":
+          description: List of referral events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReferralEvent" }
+
+  /referrals/users:
+    get:
+      operationId: getReferredUsers
+      tags: [referrals]
+      summary: Get list of users referred by me
+      responses:
+        "200":
+          description: List of referred users with per-user earnings
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ReferredUser" }
+
+  /activity:
+    get:
+      operationId: getActivityFeed
+      tags: [activity]
+      summary: Get recent platform activity (deposits and withdrawals)
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ActivityItem" }
+
+  /me/welcome-seen:
+    post:
+      operationId: markWelcomeSeen
+      tags: [me]
+      summary: Mark welcome popup as seen
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /popups:
+    get:
+      operationId: listActivePopups
+      tags: [popups]
+      summary: Get active popup messages
+      responses:
+        "200":
+          description: Active popups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Popup" }
+
+  /news:
+    get:
+      operationId: listNews
+      tags: [news]
+      summary: List all news posts sorted by latest first
+      responses:
+        "200":
+          description: News list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NewsItem" }
+
+  /news/{id}:
+    get:
+      operationId: getNewsItem
+      tags: [news]
+      summary: Get a single news post
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: News post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NewsItem" }
+
+  # Admin endpoints (gated by admin cookie)
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login (username + password)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminLoginBody" }
+      responses:
+        "200":
+          description: Login result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSession" }
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logout
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /admin/me:
+    get:
+      operationId: getAdminSession
+      tags: [admin]
+      summary: Get current admin session
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSession" }
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Admin overview stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminStats" }
+
+  /admin/users:
+    get:
+      operationId: adminListUsers
+      tags: [admin]
+      summary: List all platform users
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminUser" }
+
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      summary: Update a user (balance adjustments, status, profile fields)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateUserBody" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+
+  /admin/users/{id}/reset-password:
+    post:
+      operationId: adminResetUserPassword
+      tags: [admin]
+      summary: Reset a user's login password via Clerk
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminResetPasswordBody" }
+      responses:
+        "200":
+          description: Password reset successfully
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminResetPasswordResponse" }
+
+  /admin/deposits:
+    get:
+      operationId: adminListDeposits
+      tags: [admin]
+      summary: List all deposit requests
+      responses:
+        "200":
+          description: Deposits
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminDeposit" }
+
+  /admin/deposits/{id}:
+    patch:
+      operationId: adminUpdateDeposit
+      tags: [admin]
+      summary: Approve, reject, or update a deposit
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateDepositBody" }
+      responses:
+        "200":
+          description: Updated deposit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminDeposit" }
+
+  /admin/withdrawals:
+    get:
+      operationId: adminListWithdrawals
+      tags: [admin]
+      summary: List all withdrawal requests
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminWithdrawal" }
+
+  /admin/withdrawals/{id}:
+    patch:
+      operationId: adminUpdateWithdrawal
+      tags: [admin]
+      summary: Approve, reject, or update a withdrawal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateWithdrawalBody" }
+      responses:
+        "200":
+          description: Updated withdrawal
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminWithdrawal" }
+
+  /admin/plans:
+    get:
+      operationId: adminListPlans
+      tags: [admin]
+      summary: List all plans (including inactive)
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Plan" }
+    post:
+      operationId: adminCreatePlan
+      tags: [admin]
+      summary: Create a new investment plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPlanBody" }
+      responses:
+        "200":
+          description: Created plan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
+
+  /admin/plans/{id}:
+    patch:
+      operationId: adminUpdatePlan
+      tags: [admin]
+      summary: Update a plan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPlanBody" }
+      responses:
+        "200":
+          description: Updated plan
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Plan" }
+
+  /admin/payment-methods:
+    get:
+      operationId: adminListPaymentMethods
+      tags: [admin]
+      summary: List all payment methods
+      responses:
+        "200":
+          description: Methods
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/PaymentMethod" }
+    post:
+      operationId: adminCreatePaymentMethod
+      tags: [admin]
+      summary: Create a payment method
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPaymentMethodBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentMethod" }
+
+  /admin/payment-methods/{id}:
+    patch:
+      operationId: adminUpdatePaymentMethod
+      tags: [admin]
+      summary: Update a payment method
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPaymentMethodBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PaymentMethod" }
+    delete:
+      operationId: adminDeletePaymentMethod
+      tags: [admin]
+      summary: Delete a payment method
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean }
+
+  /admin/withdrawal-networks:
+    get:
+      operationId: adminListWithdrawalNetworks
+      tags: [admin]
+      summary: List all withdrawal networks
+      responses:
+        "200":
+          description: Networks
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WithdrawalNetwork" }
+    post:
+      operationId: adminCreateWithdrawalNetwork
+      tags: [admin]
+      summary: Create a withdrawal network
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminWithdrawalNetworkBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WithdrawalNetwork" }
+
+  /admin/withdrawal-networks/{id}:
+    patch:
+      operationId: adminUpdateWithdrawalNetwork
+      tags: [admin]
+      summary: Update a withdrawal network
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminWithdrawalNetworkBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WithdrawalNetwork" }
+    delete:
+      operationId: adminDeleteWithdrawalNetwork
+      tags: [admin]
+      summary: Delete a withdrawal network
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success]
+                properties:
+                  success: { type: boolean }
+
+  /admin/popups:
+    get:
+      operationId: adminListPopups
+      tags: [admin]
+      summary: List all popups
+      responses:
+        "200":
+          description: Popups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminPopup" }
+    post:
+      operationId: adminCreatePopup
+      tags: [admin]
+      summary: Create a popup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPopupBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPopup" }
+
+  /admin/popups/{id}:
+    patch:
+      operationId: adminUpdatePopup
+      tags: [admin]
+      summary: Update a popup
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPopupBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminPopup" }
+    delete:
+      operationId: adminDeletePopup
+      tags: [admin]
+      summary: Delete a popup
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /admin/news:
+    get:
+      operationId: adminListNews
+      tags: [admin]
+      summary: List all news items
+      responses:
+        "200":
+          description: News list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NewsItem" }
+    post:
+      operationId: adminCreateNewsItem
+      tags: [admin]
+      summary: Create a news post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminNewsBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NewsItem" }
+
+  /admin/news/{id}:
+    patch:
+      operationId: adminUpdateNewsItem
+      tags: [admin]
+      summary: Update a news post
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminNewsBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NewsItem" }
+    delete:
+      operationId: adminDeleteNewsItem
+      tags: [admin]
+      summary: Delete a news post
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ok" }
+
+  /admin/promotions:
+    get:
+      operationId: adminListPromotions
+      tags: [admin]
+      summary: List all promotions
+      responses:
+        "200":
+          description: Promotions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Promotion" }
+    post:
+      operationId: adminCreatePromotion
+      tags: [admin]
+      summary: Create a promotion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPromotionBody" }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Promotion" }
+
+  /admin/promotions/{id}:
+    patch:
+      operationId: adminUpdatePromotion
+      tags: [admin]
+      summary: Update a promotion
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminPromotionBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Promotion" }
+
+  /admin/tickets:
+    get:
+      operationId: adminListTickets
+      tags: [admin]
+      summary: List all support tickets
+      responses:
+        "200":
+          description: Tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminSupportTicket" }
+
+  /admin/tickets/{id}:
+    patch:
+      operationId: adminUpdateTicket
+      tags: [admin]
+      summary: Reply to or close a ticket
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateTicketBody" }
+      responses:
+        "200":
+          description: Updated ticket
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminSupportTicket" }
+
+  /admin/settings:
+    get:
+      operationId: adminGetSettings
+      tags: [admin]
+      summary: Get platform settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlatformSettings" }
+    patch:
+      operationId: adminUpdateSettings
+      tags: [admin]
+      summary: Update platform settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminUpdateSettingsBody" }
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlatformSettings" }
+
+  /transfers/lookup/{displayId}:
+    get:
+      operationId: lookupTransferRecipient
+      tags: [transfers]
+      summary: Look up a user by their 6-digit display ID
+      parameters:
+        - in: path
+          name: displayId
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Recipient info
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransferLookupResponse" }
+
+  /transfers:
+    post:
+      operationId: createTransfer
+      tags: [transfers]
+      summary: Send funds to another user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TransferBody" }
+      responses:
+        "200":
+          description: Transfer result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransferResponse" }
+
+  /transfers/history:
+    get:
+      operationId: listTransferHistory
+      tags: [transfers]
+      summary: Get user's transfer history
+      responses:
+        "200":
+          description: Transfer history
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TransferHistoryItem" }
+
+  /kyc/status:
+    get:
+      operationId: getKycStatus
+      tags: [kyc]
+      summary: Get current user KYC verification status
+      responses:
+        "200":
+          description: KYC status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KycStatus" }
+
+  /kyc/submit:
+    post:
+      operationId: submitKyc
+      tags: [kyc]
+      summary: Submit KYC documents
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KycSubmitBody" }
+      responses:
+        "200":
+          description: Updated KYC status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KycStatus" }
+
+  /admin/kyc:
+    get:
+      operationId: adminListKyc
+      tags: [admin]
+      summary: List all KYC submissions
+      responses:
+        "200":
+          description: KYC submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AdminKycSubmission" }
+
+  /admin/kyc/{id}/approve:
+    post:
+      operationId: adminApproveKyc
+      tags: [admin]
+      summary: Approve a KYC submission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Approved submission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminKycSubmission" }
+
+  /admin/kyc/{id}/reject:
+    post:
+      operationId: adminRejectKyc
+      tags: [admin]
+      summary: Reject a KYC submission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminKycRejectBody" }
+      responses:
+        "200":
+          description: Rejected submission
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminKycSubmission" }
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    Ok:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+
+    UserProfile:
+      type: object
+      required: [id, displayId, email, balance, totalInvested, totalEarned, joinedAt, hasWithdrawalPassword, referralCode, twoFaEnabled, hasSeenWelcome]
+      properties:
+        id: { type: string }
+        displayId: { type: string, description: "6-digit human-friendly id" }
+        referralCode: { type: string, description: "6-char alphanumeric referral code" }
+        email: { type: string }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        balance: { type: number }
+        totalInvested: { type: number }
+        totalEarned: { type: number }
+        totalDeposited: { type: number }
+        totalWithdrawn: { type: number }
+        hasWithdrawalPassword: { type: boolean }
+        twoFaEnabled: { type: boolean }
+        hasSeenWelcome: { type: boolean }
+        joinedAt: { type: string, format: date-time }
+
+    DashboardSummary:
+      type: object
+      required: [balance, activeInvestments, pendingClaim, totalEarned, todayEarned]
+      properties:
+        balance: { type: number }
+        activeInvestments: { type: integer }
+        pendingClaim: { type: number }
+        totalInvested: { type: number }
+        totalEarned: { type: number }
+        todayEarned: { type: number }
+        nextClaimAt: { type: string, format: date-time, nullable: true }
+        canCheckinToday: { type: boolean }
+        currentStreak: { type: integer }
+
+    Promotion:
+      type: object
+      required: [id, title, body, accent, active, sortOrder]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        ctaLabel: { type: string, nullable: true }
+        accent: { type: string, description: "primary | success | warning | info" }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+
+    Plan:
+      type: object
+      required: [id, name, description, hourlyRatePercent, durationHours, minAmount, maxAmount, active]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        hourlyRatePercent: { type: number, description: "Earnings per hour as percentage of principal" }
+        durationHours: { type: integer, description: "Total contract length in hours" }
+        minAmount: { type: number }
+        maxAmount: { type: number, nullable: true }
+        active: { type: boolean }
+        badge: { type: string, nullable: true }
+        sortOrder: { type: integer }
+
+    Investment:
+      type: object
+      required: [id, planId, planName, amount, hourlyRatePercent, durationHours, startedAt, endsAt, totalEarned, pendingEarnings, status, lastClaimAt, nextClaimAt]
+      properties:
+        id: { type: string }
+        planId: { type: string }
+        planName: { type: string }
+        amount: { type: number }
+        hourlyRatePercent: { type: number }
+        durationHours: { type: integer }
+        startedAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        lastClaimAt: { type: string, format: date-time, nullable: true }
+        nextClaimAt: { type: string, format: date-time, nullable: true }
+        totalEarned: { type: number }
+        pendingEarnings: { type: number }
+        status: { type: string, description: "active | completed" }
+
+    CreateInvestmentBody:
+      type: object
+      required: [planId, amount]
+      properties:
+        planId: { type: string }
+        amount: { type: number, minimum: 1 }
+
+    ClaimResult:
+      type: object
+      required: [claimed, newBalance, investment]
+      properties:
+        claimed: { type: number }
+        newBalance: { type: number }
+        investment: { $ref: "#/components/schemas/Investment" }
+
+    Wallet:
+      type: object
+      required: [balance, totalInvested, totalEarned, totalDeposited, totalWithdrawn]
+      properties:
+        balance: { type: number }
+        totalInvested: { type: number }
+        totalEarned: { type: number }
+        totalDeposited: { type: number }
+        totalWithdrawn: { type: number }
+
+    Transaction:
+      type: object
+      required: [id, type, amount, balanceAfter, note, createdAt]
+      properties:
+        id: { type: string }
+        type: { type: string, description: "deposit | withdrawal | invest | earn | checkin | refund | adjust | referral" }
+        amount: { type: number }
+        balanceAfter: { type: number }
+        note: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    PaymentMethod:
+      type: object
+      required: [id, label, kind, network, address, instructions, active]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        kind: { type: string, description: "crypto | bank | other" }
+        network: { type: string, description: "Network identifier e.g. trc20 | bep20 | sol | bank | other" }
+        address: { type: string }
+        instructions: { type: string }
+        active: { type: boolean }
+
+    Deposit:
+      type: object
+      required: [id, amount, methodLabel, txReference, screenshotUrl, status, createdAt]
+      properties:
+        id: { type: string }
+        amount: { type: number }
+        methodLabel: { type: string }
+        txReference: { type: string }
+        screenshotUrl: { type: string }
+        status: { type: string, description: "pending | approved | rejected" }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    CreateDepositBody:
+      type: object
+      required: [amount, methodId, txReference, screenshotUrl]
+      properties:
+        amount: { type: number, minimum: 1 }
+        methodId: { type: string }
+        txReference: { type: string }
+        screenshotUrl: { type: string, description: "Object path of uploaded screenshot, e.g. /objects/uploads/abc" }
+
+    Withdrawal:
+      type: object
+      required: [id, amount, fee, netAmount, destination, status, createdAt]
+      properties:
+        id: { type: string }
+        amount: { type: number }
+        fee: { type: number }
+        netAmount: { type: number }
+        methodId: { type: string, nullable: true }
+        destination: { type: string }
+        method: { type: string }
+        network: { type: string }
+        status: { type: string, description: "pending | approved | rejected" }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    CreateWithdrawalBody:
+      type: object
+      required: [amount, withdrawalPassword, networkId, walletAddress]
+      properties:
+        amount: { type: number, minimum: 1 }
+        methodId: { type: string, description: "Legacy saved-method id (optional)" }
+        networkId: { type: string, description: "Selected withdrawal network id" }
+        walletAddress: { type: string, description: "User wallet address for this withdrawal" }
+        withdrawalPassword: { type: string, minLength: 4 }
+
+    WithdrawalNetwork:
+      type: object
+      required: [id, name, network, enabled, sortOrder, feeType, feeValue]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        network: { type: string }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+        feeType: { type: string, description: "fixed | percentage | hybrid" }
+        feeValue: { type: number }
+        feeMin: { type: number, nullable: true }
+        feeMax: { type: number, nullable: true }
+        minAmount: { type: number, nullable: true }
+        maxAmount: { type: number, nullable: true }
+
+    AdminWithdrawalNetworkBody:
+      type: object
+      required: [name, network, enabled]
+      properties:
+        name: { type: string }
+        network: { type: string }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+        feeType: { type: string, description: "fixed | percentage | hybrid" }
+        feeValue: { type: number }
+        feeMin: { type: number, nullable: true }
+        feeMax: { type: number, nullable: true }
+        minAmount: { type: number, nullable: true }
+        maxAmount: { type: number, nullable: true }
+
+    WithdrawalMethod:
+      type: object
+      required: [id, label, kind, address, accountName, notes, locked, createdAt]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        kind: { type: string, description: "crypto | bank | other" }
+        address: { type: string }
+        accountName: { type: string }
+        notes: { type: string }
+        locked: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    WithdrawalMethodBody:
+      type: object
+      required: [label, kind, address]
+      properties:
+        label: { type: string, minLength: 1 }
+        kind: { type: string }
+        address: { type: string, minLength: 1 }
+        accountName: { type: string }
+        notes: { type: string }
+
+    SetWithdrawalPasswordBody:
+      type: object
+      required: [newPassword]
+      properties:
+        currentPassword: { type: string, description: "Required when changing an existing withdrawal password" }
+        newPassword: { type: string, minLength: 4 }
+
+    Setup2faResponse:
+      type: object
+      required: [secret, otpAuthUri]
+      properties:
+        secret: { type: string }
+        otpAuthUri: { type: string }
+
+    Verify2faBody:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, minLength: 6, maxLength: 6 }
+
+    SupportContact:
+      type: object
+      required: [telegramUrl, whatsappUrl, supportEmail, telegramGroupUrl]
+      properties:
+        telegramUrl: { type: string }
+        whatsappUrl: { type: string }
+        supportEmail: { type: string }
+        telegramGroupUrl: { type: string }
+
+    RequestUploadUrlBody:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+
+    RequestUploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+        metadata:
+          type: object
+          properties:
+            name: { type: string }
+            size: { type: integer }
+            contentType: { type: string }
+
+    CheckinStatus:
+      type: object
+      required: [canClaim, currentStreak, nextResetAt, dailyAmount]
+      properties:
+        canClaim: { type: boolean }
+        currentStreak: { type: integer }
+        nextResetAt: { type: string, format: date-time }
+        dailyAmount: { type: number }
+        lastClaimAt: { type: string, format: date-time, nullable: true }
+
+    CheckinResult:
+      type: object
+      required: [claimed, newBalance, currentStreak]
+      properties:
+        claimed: { type: number }
+        newBalance: { type: number }
+        currentStreak: { type: integer }
+
+    SupportTicket:
+      type: object
+      required: [id, subject, message, status, createdAt]
+      properties:
+        id: { type: string }
+        subject: { type: string }
+        message: { type: string }
+        reply: { type: string, nullable: true }
+        status: { type: string, description: "open | replied | closed" }
+        createdAt: { type: string, format: date-time }
+        repliedAt: { type: string, format: date-time, nullable: true }
+
+    CreateTicketBody:
+      type: object
+      required: [subject, message]
+      properties:
+        subject: { type: string, minLength: 1 }
+        message: { type: string, minLength: 1 }
+
+    ReferralStats:
+      type: object
+      required: [referralCode, referralUrl, totalReferrals, totalBonusEarned, bonusPercent, referralBalance, totalDepositBonusEarned, totalInvestmentCommissionEarned, depositBonusPercent, referralEnabled]
+      properties:
+        referralCode: { type: string }
+        referralUrl: { type: string }
+        totalReferrals: { type: integer }
+        totalBonusEarned: { type: number }
+        bonusPercent: { type: number }
+        referralBalance: { type: number }
+        totalDepositBonusEarned: { type: number }
+        totalInvestmentCommissionEarned: { type: number }
+        depositBonusPercent: { type: number }
+        referralEnabled: { type: boolean }
+
+    ClaimReferralResponse:
+      type: object
+      required: [claimed, newBalance]
+      properties:
+        claimed: { type: number }
+        newBalance: { type: number }
+
+    ReferralEvent:
+      type: object
+      required: [id, referredUserEmail, type, amount, createdAt]
+      properties:
+        id: { type: string }
+        referredUserEmail: { type: string }
+        type: { type: string, description: "deposit_bonus | investment_commission" }
+        amount: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    ReferredUser:
+      type: object
+      required: [userId, username, totalEarned, depositEarned, investmentEarned, joinedAt]
+      properties:
+        userId: { type: string }
+        username: { type: string }
+        totalEarned: { type: number }
+        depositEarned: { type: number }
+        investmentEarned: { type: number }
+        joinedAt: { type: string, format: date-time }
+
+    ActivityItem:
+      type: object
+      required: [id, maskedUser, action, amount, currency, createdAt]
+      properties:
+        id: { type: string }
+        maskedUser: { type: string }
+        action: { type: string, description: "deposited | withdrew | invested" }
+        amount: { type: number }
+        currency: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    Popup:
+      type: object
+      required: [id, title, message, ctaLabel, ctaUrl]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        message: { type: string }
+        ctaLabel: { type: string }
+        ctaUrl: { type: string }
+
+    AdminPopup:
+      type: object
+      required: [id, title, message, ctaLabel, ctaUrl, enabled, sortOrder, createdAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        message: { type: string }
+        ctaLabel: { type: string }
+        ctaUrl: { type: string }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    AdminPopupBody:
+      type: object
+      properties:
+        title: { type: string }
+        message: { type: string }
+        ctaLabel: { type: string }
+        ctaUrl: { type: string }
+        enabled: { type: boolean }
+        sortOrder: { type: integer }
+
+    NewsItem:
+      type: object
+      required: [id, title, description, publishedAt, createdAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        publishedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+    AdminNewsBody:
+      type: object
+      required: [title, description]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        publishedAt: { type: string, format: date-time, nullable: true }
+
+    AdminLoginBody:
+      type: object
+      required: [username, password]
+      properties:
+        username: { type: string }
+        password: { type: string }
+
+    AdminSession:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated: { type: boolean }
+        username: { type: string, nullable: true }
+
+    AdminStats:
+      type: object
+      required: [totalUsers, totalBalance, totalInvested, totalDeposits, totalWithdrawals, pendingDeposits, pendingWithdrawals, openTickets, activeInvestments]
+      properties:
+        totalUsers: { type: integer }
+        totalBalance: { type: number }
+        totalInvested: { type: number }
+        totalDeposits: { type: number }
+        totalWithdrawals: { type: number }
+        pendingDeposits: { type: integer }
+        pendingWithdrawals: { type: integer }
+        openTickets: { type: integer }
+        activeInvestments: { type: integer }
+
+    AdminUser:
+      type: object
+      required: [id, displayId, email, balance, totalInvested, totalEarned, totalDeposited, totalWithdrawn, status, joinedAt, referralCode, withdrawalsLocked, transfersLocked]
+      properties:
+        id: { type: string }
+        displayId: { type: string }
+        email: { type: string }
+        username: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        balance: { type: number }
+        totalInvested: { type: number }
+        totalEarned: { type: number }
+        totalDeposited: { type: number }
+        totalWithdrawn: { type: number }
+        referralCode: { type: string }
+        referralBalance: { type: number }
+        referredBy: { type: string, nullable: true }
+        status: { type: string, description: "active | suspended" }
+        kycStatus: { type: string, nullable: true, description: "not_submitted | pending | approved | rejected" }
+        withdrawalsLocked: { type: boolean }
+        transfersLocked: { type: boolean }
+        joinedAt: { type: string, format: date-time }
+
+    AdminUpdateUserBody:
+      type: object
+      properties:
+        balanceDelta: { type: number, description: "Add (positive) or subtract (negative) from balance" }
+        status: { type: string, description: "active | suspended" }
+        note: { type: string }
+        withdrawalsLocked: { type: boolean }
+        transfersLocked: { type: boolean }
+        username: { type: string }
+        email: { type: string }
+        phone: { type: string }
+
+    AdminResetPasswordBody:
+      type: object
+      required: [newPassword]
+      properties:
+        newPassword: { type: string, minLength: 8 }
+
+    AdminResetPasswordResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+
+    AdminDeposit:
+      type: object
+      required: [id, userId, userEmail, userDisplayId, amount, methodLabel, txReference, screenshotUrl, status, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userEmail: { type: string }
+        userDisplayId: { type: string }
+        amount: { type: number }
+        methodLabel: { type: string }
+        txReference: { type: string }
+        screenshotUrl: { type: string }
+        status: { type: string }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    AdminUpdateDepositBody:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, description: "approved | rejected" }
+        adminNote: { type: string }
+
+    AdminWithdrawal:
+      type: object
+      required: [id, userId, userEmail, userDisplayId, amount, fee, netAmount, destination, method, status, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userEmail: { type: string }
+        userDisplayId: { type: string }
+        amount: { type: number }
+        fee: { type: number }
+        netAmount: { type: number }
+        methodId: { type: string, nullable: true }
+        destination: { type: string }
+        method: { type: string }
+        network: { type: string }
+        accountName: { type: string }
+        methodNotes: { type: string }
+        methodLocked: { type: boolean }
+        status: { type: string }
+        adminNote: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    AdminUpdateWithdrawalBody:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, description: "approved | rejected" }
+        adminNote: { type: string }
+
+    AdminPlanBody:
+      type: object
+      required: [name, description, hourlyRatePercent, durationHours, minAmount, active]
+      properties:
+        name: { type: string }
+        description: { type: string }
+        hourlyRatePercent: { type: number }
+        durationHours: { type: integer }
+        minAmount: { type: number }
+        maxAmount: { type: number, nullable: true }
+        active: { type: boolean }
+        badge: { type: string, nullable: true }
+        sortOrder: { type: integer }
+
+    AdminPaymentMethodBody:
+      type: object
+      required: [label, kind, network, address, instructions, active]
+      properties:
+        label: { type: string }
+        kind: { type: string }
+        network: { type: string }
+        address: { type: string }
+        instructions: { type: string }
+        active: { type: boolean }
+
+    AdminPromotionBody:
+      type: object
+      required: [title, body, accent, active, sortOrder]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        ctaLabel: { type: string, nullable: true }
+        accent: { type: string }
+        active: { type: boolean }
+        sortOrder: { type: integer }
+
+    AdminSupportTicket:
+      type: object
+      required: [id, userId, userEmail, subject, message, status, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userEmail: { type: string }
+        subject: { type: string }
+        message: { type: string }
+        reply: { type: string, nullable: true }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+        repliedAt: { type: string, format: date-time, nullable: true }
+
+    AdminUpdateTicketBody:
+      type: object
+      properties:
+        reply: { type: string }
+        status: { type: string, description: "open | replied | closed" }
+
+    PublicPlatformSettings:
+      type: object
+      required: [siteName, dailyCheckinAmount, minDeposit, minWithdrawal, depositRules, withdrawalRules, withdrawalNotice, referralBonusPercent, kycRequired, withdrawalsEnabled, transfersEnabled, withdrawalWindowStart, withdrawalWindowEnd, depositReferralBonusPercent, referralEnabled]
+      properties:
+        siteName: { type: string }
+        dailyCheckinAmount: { type: number }
+        minDeposit: { type: number }
+        minWithdrawal: { type: number }
+        depositRules: { type: string }
+        withdrawalRules: { type: string }
+        withdrawalNotice: { type: string }
+        referralBonusPercent: { type: number }
+        kycRequired: { type: boolean }
+        withdrawalsEnabled: { type: boolean }
+        transfersEnabled: { type: boolean }
+        withdrawalWindowStart: { type: string, description: "HH:MM 24h format, empty = no restriction" }
+        withdrawalWindowEnd: { type: string, description: "HH:MM 24h format, empty = no restriction" }
+        depositReferralBonusPercent: { type: number }
+        referralEnabled: { type: boolean }
+        supportEmail: { type: string }
+        telegramUrl: { type: string }
+        whatsappUrl: { type: string }
+        telegramGroupUrl: { type: string }
+
+    PlatformSettings:
+      type: object
+      required: [siteName, supportEmail, telegramUrl, whatsappUrl, telegramGroupUrl, dailyCheckinAmount, minDeposit, minWithdrawal, withdrawalNotice, depositRules, withdrawalRules, referralBonusPercent, kycRequired, withdrawalsEnabled, transfersEnabled, withdrawalWindowStart, withdrawalWindowEnd, depositReferralBonusPercent, referralEnabled]
+      properties:
+        siteName: { type: string }
+        supportEmail: { type: string }
+        telegramUrl: { type: string }
+        whatsappUrl: { type: string }
+        telegramGroupUrl: { type: string }
+        dailyCheckinAmount: { type: number }
+        minDeposit: { type: number }
+        minWithdrawal: { type: number }
+        withdrawalNotice: { type: string }
+        depositRules: { type: string }
+        withdrawalRules: { type: string }
+        referralBonusPercent: { type: number }
+        kycRequired: { type: boolean }
+        withdrawalsEnabled: { type: boolean }
+        transfersEnabled: { type: boolean }
+        withdrawalWindowStart: { type: string }
+        withdrawalWindowEnd: { type: string }
+        depositReferralBonusPercent: { type: number }
+        referralEnabled: { type: boolean }
+
+    AdminUpdateSettingsBody:
+      type: object
+      properties:
+        siteName: { type: string }
+        supportEmail: { type: string }
+        telegramUrl: { type: string }
+        whatsappUrl: { type: string }
+        telegramGroupUrl: { type: string }
+        dailyCheckinAmount: { type: number }
+        minDeposit: { type: number }
+        minWithdrawal: { type: number }
+        withdrawalNotice: { type: string }
+        depositRules: { type: string }
+        withdrawalRules: { type: string }
+        referralBonusPercent: { type: number }
+        kycRequired: { type: boolean }
+        withdrawalsEnabled: { type: boolean }
+        transfersEnabled: { type: boolean }
+        withdrawalWindowStart: { type: string }
+        withdrawalWindowEnd: { type: string }
+        depositReferralBonusPercent: { type: number }
+        referralEnabled: { type: boolean }
+
+    KycStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, description: "not_submitted | pending | approved | rejected" }
+        id: { type: string, nullable: true }
+        fullName: { type: string, nullable: true }
+        country: { type: string, nullable: true }
+        idType: { type: string, nullable: true }
+        idNumber: { type: string, nullable: true }
+        idFrontPath: { type: string, nullable: true }
+        idBackPath: { type: string, nullable: true }
+        selfiePath: { type: string, nullable: true }
+        rejectionReason: { type: string, nullable: true }
+        submittedAt: { type: string, format: date-time, nullable: true }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    KycSubmitBody:
+      type: object
+      required: [idFrontPath, idBackPath, selfiePath]
+      properties:
+        fullName: { type: string, nullable: true }
+        country: { type: string, nullable: true }
+        idType: { type: string, nullable: true, description: "cnic | passport | driving_license" }
+        idNumber: { type: string, nullable: true }
+        idFrontPath: { type: string }
+        idBackPath: { type: string }
+        selfiePath: { type: string }
+
+    AdminKycSubmission:
+      type: object
+      required: [id, userId, userEmail, userDisplayId, idFrontPath, idBackPath, selfiePath, status, submittedAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        userEmail: { type: string }
+        userDisplayId: { type: string }
+        idFrontPath: { type: string }
+        idBackPath: { type: string }
+        selfiePath: { type: string }
+        status: { type: string, description: "pending | approved | rejected" }
+        rejectionReason: { type: string, nullable: true }
+        submittedAt: { type: string, format: date-time }
+        reviewedAt: { type: string, format: date-time, nullable: true }
+
+    AdminKycRejectBody:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string }
+
+    TransferLookupResponse:
+      type: object
+      required: [id, displayId, displayName]
+      properties:
+        id: { type: string }
+        displayId: { type: string }
+        displayName: { type: string }
+
+    TransferBody:
+      type: object
+      required: [recipientDisplayId, amount]
+      properties:
+        recipientDisplayId: { type: string }
+        amount: { type: number }
+        note: { type: string, nullable: true }
+
+    TransferResponse:
+      type: object
+      required: [ok, amount, newBalance, recipientDisplayId, recipientName]
+      properties:
+        ok: { type: boolean }
+        amount: { type: number }
+        newBalance: { type: number }
+        recipientDisplayId: { type: string }
+        recipientName: { type: string }
+
+    TransferHistoryItem:
+      type: object
+      required: [id, type, amount, balanceAfter, createdAt]
+      properties:
+        id: { type: string }
+        type: { type: string, description: "transfer_out | transfer_in" }
+        amount: { type: number }
+        balanceAfter: { type: number }
+        note: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
